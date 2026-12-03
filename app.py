@@ -108,10 +108,16 @@ app.config.update(
 # DATABASE CONFIGURATION
 # ==============================
 
-DB_DIR = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "data"
-)
+# Vercel's deployed application directory is read-only.
+# Use /tmp on Vercel; use the local project data folder during development.
+# NOTE: /tmp is temporary and is NOT persistent across serverless instances.
+if os.getenv("VERCEL") == "1":
+    DB_DIR = os.getenv("STUDYMATE_DATA_DIR", "/tmp/studymate_data")
+else:
+    DB_DIR = os.getenv(
+        "STUDYMATE_DATA_DIR",
+        str(BASE_DIR / "data")
+    )
 
 os.makedirs(DB_DIR, exist_ok=True)
 
